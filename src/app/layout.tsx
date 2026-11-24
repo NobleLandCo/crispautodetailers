@@ -96,6 +96,14 @@ export default function RootLayout({
                 var link = e.target.closest('a[href^="tel:"]');
                 if (link) { gtag_report_conversion(link.href); }
               });
+
+              // SMS tap conversion — fires on any sms: link, never blocks navigation
+              document.addEventListener('click', function(e) {
+                var a = e.target.closest('a[href^="sms:"]');
+                if (a && typeof gtag === 'function') {
+                  gtag('event', 'conversion', {'send_to': 'AW-18416138303/9YsHCPr37L4dEL_wv81E'});
+                }
+              });
             `,
           }}
         />
