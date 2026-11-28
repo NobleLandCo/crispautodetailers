@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -67,46 +68,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
         />
-        {/* Google Ads conversion tag */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-18416138303" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'AW-18416138303');
-
-              // Google Ads conversion tracking for phone clicks
-              function gtag_report_conversion(url) {
-                var callback = function () {
-                  if (typeof(url) != 'undefined') { window.location = url; }
-                };
-                gtag('event', 'conversion', {
-                  'send_to': 'AW-18416138303/EQK9CLeB-pQdEL_wv81E',
-                  'value': 1.0,
-                  'currency': 'USD',
-                  'event_callback': callback
-                });
-                return false;
-              }
-
-              // Auto-fire on any tel: link tap — no onclick needed on individual links
-              document.addEventListener('click', function(e) {
-                var link = e.target.closest('a[href^="tel:"]');
-                if (link) { gtag_report_conversion(link.href); }
-              });
-
-              // SMS tap conversion — fires on any sms: link, never blocks navigation
-              document.addEventListener('click', function(e) {
-                var a = e.target.closest('a[href^="sms:"]');
-                if (a && typeof gtag === 'function') {
-                  gtag('event', 'conversion', {'send_to': 'AW-18416138303/9YsHCPr37L4dEL_wv81E'});
-                }
-              });
-            `,
-          }}
-        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -118,7 +79,47 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+        {/* Google Ads — loaded after page is interactive so event listeners attach reliably */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=AW-18416138303"
+          strategy="afterInteractive"
+        />
+        <Script id="google-ads-config" strategy="afterInteractive">{`
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'AW-18416138303');
+
+          // Phone tap conversion — fires on any tel: link tap
+          function gtag_report_conversion(url) {
+            var callback = function () {
+              if (typeof(url) != 'undefined') { window.location = url; }
+            };
+            gtag('event', 'conversion', {
+              'send_to': 'AW-18416138303/EQK9CLeB-pQdEL_wv81E',
+              'value': 1.0,
+              'currency': 'USD',
+              'event_callback': callback
+            });
+            return false;
+          }
+
+          document.addEventListener('click', function(e) {
+            var link = e.target.closest('a[href^="tel:"]');
+            if (link) { gtag_report_conversion(link.href); }
+          });
+
+          // SMS tap conversion — fires on any sms: link, never blocks navigation
+          document.addEventListener('click', function(e) {
+            var a = e.target.closest('a[href^="sms:"]');
+            if (a && typeof gtag === 'function') {
+              gtag('event', 'conversion', {'send_to': 'AW-18416138303/9YsHCPr37L4dEL_wv81E'});
+            }
+          });
+        `}</Script>
+      </body>
     </html>
   );
 }
