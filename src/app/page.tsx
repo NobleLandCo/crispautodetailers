@@ -66,8 +66,8 @@ export default function Home() {
       </section>
 
       {/* PROMO BANNER */}
-      <div className="text-center text-sm font-bold py-3 px-4 tracking-wide" style={{ backgroundColor: ORANGE, color: "#fff" }}>
-        ★ NEW CUSTOMER OFFER: $20 OFF YOUR FIRST FULL DETAIL ★
+      <div className="text-center text-sm font-bold py-3 px-4 tracking-wide" style={{ backgroundColor: "#B91C1C", color: "#fff" }}>
+        🎁 Great Holiday Gift Idea — $20 OFF any $200 Crisp Gift Card! 🎄
       </div>
 
       {/* VALUE PROPS */}
